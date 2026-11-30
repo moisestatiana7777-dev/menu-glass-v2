@@ -1,0 +1,32 @@
+name: Crear APK V2
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir proyecto
+        run: |
+          mkdir -p proyecto
+          if [ -f menu-glass-v2.zip ]; then
+            unzip -o menu-glass-v2.zip -d proyecto
+          else
+            cp -r settings.gradle build.gradle app proyecto/
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - name: Compilar
+        run: gradle -p proyecto assembleDebug --stacktrace
+      - name: Poner nombre
+        run: cp proyecto/app/build/outputs/apk/debug/app-debug.apk MenuGlass-V2.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: menu-glass-v2-apk
+          path: MenuGlass-V2.apk
